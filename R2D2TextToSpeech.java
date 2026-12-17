@@ -6,6 +6,7 @@ import java.lang.invoke.VarHandle;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Scanner;
 
 public class R2D2TextToSpeech {
 
@@ -29,51 +30,25 @@ public class R2D2TextToSpeech {
 
 
     public static void main(String[] args) throws IOException {
-        String fichierEntree = null;
-        String fichierSortie = null;
-        boolean jouer = true;
 
-        for (int i = 0; i < args.length; i++) {
-            if (args[i].equals("-f") && i + 1 < args.length) {
-                fichierEntree = args[++i];
-            } else if (args[i].equals("-o") && i + 1 < args.length) {
-                fichierSortie = args[++i];
-            } else if (args[i].equals("--no-play")) {
-                jouer = false;
-            } else {
-                System.out.println("Option inconnue ou incomplète : "
-                        + args[i]);
-                return;
-            }
-        }
+        Scanner scanner = new Scanner(System.in);
 
-        String texte;
-
-        if (fichierEntree != null) {
-            texte = Files.readString(
-                    Path.of(fichierEntree),
-                    StandardCharsets.UTF_8
-            );
-        } else {
-            System.out.println("Saisissez votre texte puis terminez "
-                    + "avec Ctrl+Z et Entrée :");
-            texte = new String(
-                    System.in.readAllBytes(),
-                    StandardCharsets.UTF_8
-            );
-        }
+        System.out.println("Entrez le texte à prononcer :");
+        String texte = scanner.nextLine();
 
         double[] signal = sonDuTexte(texte);
 
-        if (jouer) {
-            StdAudio.play(signal);
+        System.out.println("Entrez le nom du fichier WAV souhaité :");
+        String nomFichier = scanner.nextLine();
+
+        if (!nomFichier.toLowerCase().endsWith(".wav")) {
+            nomFichier += ".wav";
         }
 
-        if (fichierSortie != null) {
-            StdAudio.save(fichierSortie, signal);
-        }
+        StdAudio.save(nomFichier, signal);
+
+        System.out.println("Fichier WAV enregistré : " + nomFichier);
     }
-
 
     /**
      * Traduit la chaine fournie en entrée en un tableau
@@ -215,12 +190,8 @@ public class R2D2TextToSpeech {
             return 0;
         }
 
-        int positionNeuf = ALPHABET.indexOf('9');
-
-        return FMIN + position * FREQUENCY_STEP
-                * ALPHABET.length() / positionNeuf;
+        return FMIN + position * FREQUENCY_STEP;
     }
-
     /**
      * Génère un signal sinusoïdal pur.
      *
