@@ -1,4 +1,3 @@
-
 import java.awt.Font;
 import java.awt.Color;
 import java.io.FileOutputStream;
@@ -23,7 +22,7 @@ public class R2D2TextToSpeech {
             "BCÇDFGHJKLMNPQRSTVWXYZbcçdfgh'jklmnopqrstvwxyz0123456789";
 
     private static final String ALPHABET =
-            CONSONNES_CHIFFRES + VOYELLES;
+            CONSONNES_CHIFFRES + VOYELLES + PONCTUATION;
 
     private static final double FREQUENCY_STEP =
             (FMAX - FMIN) / ALPHABET.length();
@@ -37,7 +36,7 @@ public class R2D2TextToSpeech {
 
 
     public static void main(String[] args) throws IOException {
-        Scanner scanner = new Scanner(System.in);
+        Scanner scanner = new Scanner(System.in, System.console().charset());
         String texte;
         String nomFichier = null;
         boolean lireFichier = false;
@@ -68,7 +67,7 @@ public class R2D2TextToSpeech {
             nomSortie += ".wav";
         }
 
-        StdAudio.save(nomSortie, signal);
+        StdAudio.save("wav/" + nomSortie, signal);
 
         System.out.println("Fichier WAV enregistré : " + nomSortie);
 
@@ -196,8 +195,7 @@ public class R2D2TextToSpeech {
      */
     private static double frequence(char symbole) {
 
-        if (symbole == ' '
-                || PONCTUATION.indexOf(symbole) != -1) {
+        if (symbole == ' ') {
             return 0;
         }
 
